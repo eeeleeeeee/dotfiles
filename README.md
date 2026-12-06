@@ -25,7 +25,7 @@
 | `install-prereqs` | jq、dos2unix（透過 scoop） | jq、curl、unzip、zip、ca-certificates、fontconfig（透過 apt） |
 | `install-01-dev-tools` | Temurin 8/11/17/21、Maven、Go、starship、nvm、Node LTS（透過 scoop） | SDKMAN + Temurin 8/11/17/21 + Maven、Go（apt）、nvm + Node LTS、starship |
 | `install-02-npm-tools` | claude、codegraph | claude、codegraph |
-| `install-03-cli-tools` | 7zip、curl、wget、clink、nexttrace、ffmpeg、yt-dlp | p7zip-full、wget、ffmpeg、zsh、yt-dlp（release）、nexttrace（release） |
+| `install-03-cli-tools` | 7zip、curl、wget、clink、nexttrace、ffmpeg、yt-dlp、gh、herdr（官方腳本） | p7zip-full、wget、ffmpeg、zsh、yt-dlp（release）、nexttrace（release）、gh（release）、herdr（官方腳本） |
 | `install-04-shell` | （無） | oh-my-zsh + chsh 改預設 shell |
 | `install-05-fonts` | CaskaydiaCove / JetBrainsMono / Noto Nerd Fonts、Noto CJK | JetBrainsMono / CascadiaCode / Noto Nerd Fonts、Noto CJK（**WSL 自動跳過**） |
 | `setup-claude-code` | 外掛、jdtls、cygpath/CRLF/BOM 修正 | 外掛、jdtls |

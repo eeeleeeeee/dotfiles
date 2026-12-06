@@ -43,5 +43,14 @@ Install-ScoopPackage "yt-dlp"
 # ── GitHub CLI ────────────────────────────────────────────────────────────
 Install-ScoopPackage "gh"
 
+# ── Terminal workspace (herdr) ────────────────────────────────────────────
+# scoop 沒有收錄，走官方安裝腳本；之後用 `herdr update` 自行更新
+if (Get-Command herdr -ErrorAction SilentlyContinue) {
+    Write-Host "[herdr] already installed, skipping." -ForegroundColor Gray
+} else {
+    Write-Host "[herdr] Installing..." -ForegroundColor Yellow
+    Invoke-RestMethod https://herdr.dev/install.ps1 | Invoke-Expression
+}
+
 Write-Host "=== CLI tools setup complete. ===" -ForegroundColor Cyan
 {{- end -}}

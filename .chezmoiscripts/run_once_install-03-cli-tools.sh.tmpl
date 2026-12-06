@@ -106,5 +106,13 @@ else
     fi
 fi
 
+# herdr — apt 沒有收錄，走官方安裝腳本；之後用 `herdr update` 自行更新
+if command -v herdr >/dev/null 2>&1; then
+    echo "[herdr] already installed, skipping."
+else
+    echo "[herdr] Installing..."
+    curl -fsSL https://herdr.dev/install.sh | sh
+fi
+
 echo "=== CLI tools setup complete. ==="
 {{- end -}}

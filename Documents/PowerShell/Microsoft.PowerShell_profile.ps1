@@ -8,3 +8,8 @@ Remove-Item Alias:wget -ErrorAction SilentlyContinue
 Set-Alias curl "$env:USERPROFILE\scoop\shims\curl.exe"
 
 Set-Alias cla claude
+
+# herdr completion (installed by install-03-cli-tools)
+if (Get-Command herdr -ErrorAction SilentlyContinue) {
+    herdr completion powershell | Out-String | Invoke-Expression
+}
