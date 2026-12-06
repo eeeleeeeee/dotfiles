@@ -1,0 +1,70 @@
+name: Render templates
+
+# 在 PR 階段渲染每一個模板，讓模板錯誤在合併前就被擋下，
+# 而不是等到某台機器跑 `chezmoi apply` 才失敗。
+#
+# `chezmoi apply --dry-run` 會建出完整的 target state：渲染所有 .tmpl（包含
+# run_* 腳本），並執行 modify_ 腳本來算出 patch 後的內容。它不寫入任何檔案，
+# 也不執行 run_* 腳本。模板有錯時會印出檔名與行號並以 exit 1 結束。
+#
+# 跑 Windows 與 Linux 兩種 runner，因為 .chezmoiignore 與模板本身都依
+# .chezmoi.os 分支：只跑一種 OS 的話，另一邊的分支永遠不會被渲染。
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  render:
+    name: Render (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install chezmoi
+        run: sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin"
+
+      # 必要步驟：.chezmoi.toml.tmpl 提供 [data]（isWSL）與 [interpreters.sh]，
+      # 沒有產生 config 的話，第一個讀到這些值的模板會因為與 PR 無關的原因失敗。
+      # init 只產生 config，不套用任何東西。
+      - name: Generate the chezmoi config
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          chezmoi init --source="$PWD"
+
+      # --exclude=externals：不套用 statusline binary 與 oh-my-zsh plugins。
+      - name: Render every template
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          chezmoi apply --dry-run --exclude=externals --source="$PWD"
+
+      # chezmoi 遇到第一個錯誤就停，這一步逐檔渲染，把所有失敗的檔案一次列出。
+      # 只用來診斷；run_* 腳本沒有 target 路徑，無法用 chezmoi cat 逐一檢查。
+      - name: List every failing template
+        if: failure()
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          fail=0
+          while IFS= read -r target; do
+            [ -n "$target" ] || continue
+            # chezmoi managed 印的是相對於 home 的路徑，chezmoi cat 卻用 CWD
+            # 解析相對路徑，所以要補上 $HOME/。
+            if ! err=$(chezmoi cat --source="$PWD" "$HOME/$target" 2>&1 >/dev/null); then
+              echo "FAIL $target"
+              echo "     $err"
+              fail=1
+            fi
+          done < <(chezmoi managed --source="$PWD" --include=files)
+          [ "$fail" -eq 1 ] || echo "沒有單一檔案失敗，錯誤在 run_* 腳本裡，請看上一步的輸出。"

@@ -13,9 +13,14 @@ sourceDir = {{ .chezmoi.sourceDir | quote }}
 # 必須用 bin/bash.exe（Git Bash wrapper），原因：
 # - System32/bash.exe 是 WSL bash，無法處理 Windows 暫存檔路徑
 # - usr/bin/bash.exe 直接呼叫時 MSYSTEM 未設，coreutils DLL 載入失敗
-# 前提：git 透過 scoop 安裝
+# 優先用 scoop 裝的 git；沒有時改用官方安裝檔的路徑（GitHub Actions 的
+# windows runner 就是這種情況，CI 的 test-render 需要它才能執行 modify_ 腳本）
+{{- $gitBash := joinPath .chezmoi.homeDir "scoop/apps/git/current/bin/bash.exe" }}
+{{- if not (stat $gitBash) }}
+{{-   $gitBash = "C:/Program Files/Git/bin/bash.exe" }}
+{{- end }}
 [interpreters.sh]
-    command = {{ joinPath .chezmoi.homeDir "scoop/apps/git/current/bin/bash.exe" | quote }}
+    command = {{ $gitBash | quote }}
 {{- else }}
 # Linux/macOS：必須明確定義 [interpreters.sh]，否則 chezmoi 不會把
 # modify_X.sh.tmpl 的 .sh 副檔名從 target 名稱剝掉，導致 modify 腳本被當成
